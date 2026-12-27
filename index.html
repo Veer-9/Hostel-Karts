@@ -62,7 +62,7 @@ function draw(){
     h+=`<button class="go wide" ${ok?'':'disabled'} onclick="rpc('bid',{pid:'${S.cur.id}',amount:${amt}})">Bid ${amt}</button><p>Your highest allowed bid: ${mx}</p>`;
   }
   (S.teams||[]).forEach((t,i)=>{
-    h+=`<div class="card"><h3>Team ${i+1}: ${esc(t.name)} (captain)</h3>${t.roster.map(p=>`<div>${esc(p.name)}: ${p.price}</div>`).join('')}<p>Spent ${1000-t.budget}. Left ${t.budget}. Max bid ${limit(i)}.</p></div>`;
+    h+=`<div class="card"><h3>Team ${i+1}: ${esc(t.name)} (captain)</h3>${t.roster.map(p=>`<div>${esc(p.name)}: ${p.price}</div>`).join('')}<p>Spent ${1200-t.budget}. Left ${t.budget}. Max bid ${limit(i)}.</p></div>`;
   });
   if(S.log.length){
     const top=S.log.reduce((a,b)=>b.price>a.price?b:a);
