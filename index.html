@@ -19,7 +19,7 @@ img,.ava{width:130px;height:130px;border-radius:50%;object-fit:cover;display:blo
 @keyframes pop{from{transform:scale(3) rotate(-12deg)}}
 </style></head><body>
 <h1>Hostel Karts</h1>
-<div id="live"></div><div id="panel"></div><div id="stats"></div><div id="sold" class="big"></div>
+<div id="live"></div><div id="panel"></div><div id="sold" class="big"></div>
 <script>
 // 1. Paste your two Supabase values here
 const URL_ = "https://ekkkkrogzcmaydfnykja.supabase.co", KEY = "sb_publishable__s-VRuCvlz5gDbJBc8RQ8Q_Z0ud0Y54";
@@ -46,7 +46,6 @@ async function load(){
     else if(S.bid>old.bid) beep(700);
   }
   draw();
-  if(!old || oldP!==JSON.stringify(P)) stats();
   // redraw the control panel only when needed, so typing is not lost
   if(!old || old.status!==S.status || oldP!==JSON.stringify(P)) panel();
 }
@@ -71,30 +70,14 @@ function draw(){
   }
   $('live').innerHTML=h;
 }
-function stats(){
-  // the form is built once, so typing is not lost
-  if(!$('sp')) $('stats').innerHTML=`<details class="card"><summary>Player stats</summary><p>Add one match</p><select id="sp" class="wide"></select><input id="sk" type="number" min="0" placeholder="Kills in this match"><input id="sf" type="number" min="0" placeholder="Flags scored in this match"><input id="ss" maxlength="30" placeholder="Two words, like Fast Attacker (optional)"><button class="wide" onclick="saveStats()">Save match</button><div id="list"></div></details>`;
-  const was=$('sp').value;
-  $('sp').innerHTML='<option value="">Choose your name</option>'+P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  $('sp').value=was;
-  $('list').innerHTML=P.map(p=>`<div class="card"><b>${esc(p.name)}</b> ${esc(p.style)}<br>Matches ${p.matches??0}, kills ${p.kills??0}, flags ${p.flags??0}</div>`).join('');
-}
-async function saveStats(){
-  const id=$('sp').value, k=$('sk').value, f=$('sf').value;
-  if(!id||k===''||f==='') return alert('Choose your name and fill kills and flags');
-  if(!confirm('Save this match? Check the numbers.')) return;
-  const {error}=await db.rpc('add_stats',{p_id:id,p_kills:+k,p_flags:+f,p_style:$('ss').value});
-  if(error) return alert(error.message);
-  $('sk').value=$('sf').value=$('ss').value='';
-  await load(); alert('Saved');
-}
+function watch(){ role='viewer'; panel(); }
 function panel(){
   let h=`<button onclick="muted=!muted;this.textContent=muted?'Sound off':'Sound on'">${muted?'Sound off':'Sound on'}</button>`;
-  if(!role) h+=`<div class="card"><button class="go wide" onclick="role='viewer';panel()">Watch as spectator (no PIN)</button><p>Captain or admin login</p><input id="pin" type="password" placeholder="Your PIN"><button class="wide" onclick="login()">Log in</button></div>`;
+  if(!role) h+=`<div class="card"><button class="go wide" onclick="watch()">Watch as spectator (no PIN)</button><p>Captain or admin login</p><input id="pin" type="password" placeholder="Your PIN"><button class="wide" onclick="login()">Log in</button></div>`;
   if(role==='admin'){
     h+=`<div class="card">`+['start','pause','resume','undo','end'].map(a=>`<button onclick="(!['undo','end'].includes('${a}')||confirm('Sure?'))&&rpc('${a}')">${a}</button> `).join('');
     if(!['live','paused'].includes(S.status)){
-      h+=`<h3>Add player</h3><input id="nm" placeholder="Name"><input id="ph" placeholder="Photo link (optional)"><button class="wide" onclick="rpc('add',{name:$('nm').value.trim(),photo:$('ph').value.trim()})">Add player</button><h3>Who is playing today?</h3>`;
+      h+=`<h3>Add player</h3><input id="nm" placeholder="Name"><button class="wide" onclick="rpc('add',{name:$('nm').value.trim()})">Add player</button><h3>Who is playing today?</h3>`;
       h+=P.map(p=>`<div><label><input type="checkbox" style="width:auto" value="${p.id}"> ${esc(p.name)}</label> <button onclick="confirm('Delete?')&&rpc('del',{id:'${p.id}'})">Delete</button></div>`).join('');
       const opts=P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
       h+=[1,2].map(n=>`<p>Captain ${n} <select id="c${n}">${opts}</select><input id="p${n}" placeholder="Captain ${n} PIN (6+ digits)"></p>`).join('');
