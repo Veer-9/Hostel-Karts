@@ -19,7 +19,7 @@ img,.ava{width:130px;height:130px;border-radius:50%;object-fit:cover;display:blo
 @keyframes pop{from{transform:scale(3) rotate(-12deg)}}
 </style></head><body>
 <h1>Hostel Karts</h1>
-<div id="live"></div><div id="panel"></div><div id="sold" class="big"></div>
+<div id="live"></div><div id="panel"></div><div id="past"></div><div id="sold" class="big"></div>
 <script>
 // 1. Paste your two Supabase values here
 const URL_ = "https://ekkkkrogzcmaydfnykja.supabase.co", KEY = "sb_publishable__s-VRuCvlz5gDbJBc8RQ8Q_Z0ud0Y54";
@@ -46,6 +46,7 @@ async function load(){
     else if(S.bid>old.bid) beep(700);
   }
   draw();
+  if(!old || old.status!==S.status) past();
   // redraw the control panel only when needed, so typing is not lost
   if(!old || old.status!==S.status || oldP!==JSON.stringify(P)) panel();
 }
@@ -69,6 +70,11 @@ function draw(){
     h+=`<div class="card">Most expensive: ${esc(top.name)} (${top.price})<h3>History</h3>${S.log.map((l,i)=>`<div>${i+1}. ${esc(l.name)} to ${esc(S.teams[l.team].name)} for ${l.price}</div>`).join('')}</div>`;
   }
   $('live').innerHTML=h;
+}
+async function past(){
+  const {data}=await db.from('past').select().order('id',{ascending:false}).limit(20);
+  if(!data?.length) return;
+  $('past').innerHTML='<h3>Past auctions</h3>'+data.map(a=>`<details class="card"><summary>${esc(a.played_on)}: ${a.state.teams.map(t=>esc(t.name)).join(' vs ')}</summary>${a.state.teams.map(t=>`<h3>Team ${esc(t.name)}</h3>${t.roster.map(p=>`<div>${esc(p.name)}: ${p.price}</div>`).join('')}<p>Points left: ${t.budget}</p>`).join('')}</details>`).join('');
 }
 function watch(){ role='viewer'; panel(); }
 function panel(){
